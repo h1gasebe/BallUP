@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ballup.android'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.ballup.android'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+}
+
+// The app's HTML lives at repository root; stage it into Android assets
+// before merging those assets. This makes the APK self-contained.
+def copyWebAssets = tasks.register('copyWebAssets', Copy) {
+    from rootProject.file('index.html')
+    into file('src/main/assets')
+}
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn copyWebAssets
+}
