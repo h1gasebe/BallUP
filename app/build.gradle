@@ -30,10 +30,12 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.13.0'
 }
 
-// Package the repository's existing index.html directly into the APK.
-// Gradle tracks this generated assets directory as an input of mergeAssets.
+// The app's HTML lives at repository root; stage it into Android assets
+// before merging those assets. This makes the APK self-contained.
 def copyWebAssets = tasks.register('copyWebAssets', Copy) {
     from rootProject.file('index.html')
-    into layout.buildDirectory.dir('generated/ballup-assets')
+    into file('src/main/assets')
 }
-android.sourceSets.main.assets.srcDir(copyWebAssets)
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn copyWebAssets
+}
