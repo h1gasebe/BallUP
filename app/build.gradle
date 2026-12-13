@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ballup.android'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.ballup.android'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+}
+
+// Package the repository's existing index.html directly into the APK.
+// Gradle tracks this generated assets directory as an input of mergeAssets.
+def copyWebAssets = tasks.register('copyWebAssets', Copy) {
+    from rootProject.file('index.html')
+    into layout.buildDirectory.dir('generated/ballup-assets')
+}
+android.sourceSets.main.assets.srcDir(copyWebAssets)
